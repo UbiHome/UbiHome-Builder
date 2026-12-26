@@ -255,11 +255,11 @@ async fn stream_validate_logs(mut socket: WebSocket, st: AppState, id: u64) {
                 Ok(line) => {
                     if let Some(rest) = line.strip_prefix("__VALIDATE_DONE__:") {
                         let _ = socket
-                            .send(Message::Text(format!("[validate {rest}]")))
+                            .send(Message::Text(format!("[validate {rest}]").into()))
                             .await;
                         break;
                     }
-                    if socket.send(Message::Text(line)).await.is_err() {
+                    if socket.send(Message::Text(line.into())).await.is_err() {
                         break;
                     }
                 }
@@ -270,7 +270,7 @@ async fn stream_validate_logs(mut socket: WebSocket, st: AppState, id: u64) {
     } else {
         let _ = socket.send(Message::Text("[validate finished]".into())).await;
     }
-    let _ = socket.close().await;
+    let _ = socket.send(Message::Close(None)).await;
 }
 
 pub async fn detect_config(State(st): State<AppState>, Path(name): Path<String>) -> Response {
@@ -484,10 +484,10 @@ async fn stream_logs(mut socket: WebSocket, st: AppState, id: u64) {
             match rx.recv().await {
                 Ok(line) => {
                     if let Some(rest) = line.strip_prefix("__BUILD_DONE__:") {
-                        let _ = socket.send(Message::Text(format!("[build {rest}]"))).await;
+                        let _ = socket.send(Message::Text(format!("[build {rest}]").into())).await;
                         break;
                     }
-                    if socket.send(Message::Text(line)).await.is_err() {
+                    if socket.send(Message::Text(line.into())).await.is_err() {
                         break;
                     }
                 }
@@ -499,7 +499,7 @@ async fn stream_logs(mut socket: WebSocket, st: AppState, id: u64) {
             // Build finished (or never streamed): replay the log file.
             if let Ok(text) = tokio::fs::read_to_string(st.store.log_path(id)).await {
                 for line in text.lines() {
-                    if socket.send(Message::Text(line.to_string())).await.is_err() {
+                    if socket.send(Message::Text(line.into())).await.is_err() {
                         break;
                     }
                 }
@@ -507,7 +507,7 @@ async fn stream_logs(mut socket: WebSocket, st: AppState, id: u64) {
             let _ = socket.send(Message::Text("[build finished]".into())).await;
         }
     }
-    let _ = socket.close().await;
+    let _ = socket.send(Message::Close(None)).await;
 }
 
 /// A minimal starter config for newly created entries.

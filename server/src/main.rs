@@ -84,22 +84,22 @@ async fn main() -> anyhow::Result<()> {
         .route("/versions", get(api::versions))
         .route("/configs", get(api::list_configs).post(api::create_config))
         .route(
-            "/configs/:name",
+            "/configs/{name}",
             get(api::get_config)
                 .put(api::update_config)
                 .delete(api::delete_config),
         )
-        .route("/configs/:name/validate", post(api::start_validate))
-        .route("/configs/:name/detect", post(api::detect_config))
-        .route("/configs/:name/rename", post(api::rename_config))
-        .route("/configs/:name/duplicate", post(api::duplicate_config))
-        .route("/configs/:name/build", post(api::start_build))
+        .route("/configs/{name}/validate", post(api::start_validate))
+        .route("/configs/{name}/detect", post(api::detect_config))
+        .route("/configs/{name}/rename", post(api::rename_config))
+        .route("/configs/{name}/duplicate", post(api::duplicate_config))
+        .route("/configs/{name}/build", post(api::start_build))
         .route("/builds", get(api::list_builds))
-        .route("/builds/:id", get(api::get_build))
-        .route("/builds/:id/log", get(api::get_build_log))
-        .route("/builds/:id/logs", get(api::build_log_ws))
-        .route("/builds/:id/artifact", get(api::download_artifact))
-        .route("/validations/:id/logs", get(api::validate_log_ws))
+        .route("/builds/{id}", get(api::get_build))
+        .route("/builds/{id}/log", get(api::get_build_log))
+        .route("/builds/{id}/logs", get(api::build_log_ws))
+        .route("/builds/{id}/artifact", get(api::download_artifact))
+        .route("/validations/{id}/logs", get(api::validate_log_ws))
         .with_state(state.clone());
 
     let app = Router::new()
